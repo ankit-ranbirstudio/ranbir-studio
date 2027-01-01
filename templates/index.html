@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -6,187 +5,102 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Ranbir Studio Bahadurganj</title>
     <link rel="stylesheet" href="/static/css/style.css">
+    <style>
+        nav a{display:inline-flex;align-items:center;gap:7px}
+        nav a .nav-icon{width:17px;height:17px;display:inline-flex;align-items:center;justify-content:center}
+        nav a .nav-icon svg{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+        @media(max-width:600px){nav{gap:12px 18px}nav a{font-size:13px}}
+    </style>
 </head>
 <body>
-
 <header>
     <h1>RANBIR STUDIO</h1>
     <p>PHOTO & FRAMING LAB</p>
     <span>BAHADURGANJ</span>
 </header>
-
 <nav>
-    <a href="/">Home</a>
-    <a href="#frames">Photo Frames</a>
-    <a href="#about">About Us</a>
-    <a href="#contact">Contact</a>
-
-    <a href="/cart">My Cart</a>
-
+    <a href="/"><span class="nav-icon"><svg viewBox="0 0 24 24"><path d="M3 10.5L12 3l9 7.5V21H3z"/><path d="M9 21v-7h6v7"/></svg></span>Home</a>
+    <a href="#frames"><span class="nav-icon"><svg viewBox="0 0 24 24"><rect x="4" y="3" width="16" height="18" rx="1"/><path d="M7 17l4-4 3 3 2-2 2 3"/></svg></span>Photo Frames</a>
+    <a href="#about"><span class="nav-icon"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 7h.01"/></svg></span>About Us</a>
+    <a href="#contact"><span class="nav-icon"><svg viewBox="0 0 24 24"><path d="M4 5h16v14H4z"/><path d="M4 7l8 6 8-6"/></svg></span>Contact</a>
+    <a href="/cart"><span class="nav-icon"><svg viewBox="0 0 24 24"><path d="M3 3h2l2.2 12.2a2 2 0 0 0 2 1.6h8.9a2 2 0 0 0 2-1.6L22 8H6"/><circle cx="10" cy="21" r="1"/><circle cx="18" cy="21" r="1"/></svg></span>My Cart</a>
     {% if logged_in %}
-        <a href="/dashboard">My Dashboard</a>
-        <a href="/logout">Logout</a>
+        <a href="/dashboard"><span class="nav-icon"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg></span>My Dashboard</a>
+        <a href="/logout"><span class="nav-icon"><svg viewBox="0 0 24 24"><path d="M10 17l5-5-5-5M15 12H3"/><path d="M12 3h7a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-7"/></svg></span>Logout</a>
     {% else %}
-        <a href="/login">Login</a>
-        <a href="/register">Register</a>
+        <a href="/login"><span class="nav-icon"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg></span>Login</a>
+        <a href="/register"><span class="nav-icon"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></span>Register</a>
     {% endif %}
 </nav>
-
 <section class="hero">
     <h2>Make Your Memories Beautiful</h2>
     <p>Premium Photo Frames & Quality Printing</p>
     <a href="#frames" class="btn">Explore Our Collection</a>
 </section>
-
 <section id="frames" class="frames">
     <h2>Our Photo Frames</h2>
     <p>Beautiful frames for your precious memories.</p>
-
     <div class="frame-gallery">
-
         {% if frames %}
-
             {% for frame in frames %}
-
                 <div class="frame-card">
-
                     {% if frame['image'] %}
-                        <img
-                            src="{{ url_for('static', filename='uploads/frames/' ~ frame['image']) }}"
-                            alt="{{ frame['frame_name'] }}"
-                        >
+                        <img src="{{ url_for('static', filename='uploads/frames/' ~ frame['image']) }}" alt="{{ frame['frame_name'] }}">
                     {% else %}
-                        <div style="height:210px; display:flex; align-items:center; justify-content:center; background:#111;">
-                            Frame Photo Coming Soon
-                        </div>
+                        <div style="height:210px; display:flex; align-items:center; justify-content:center; background:#111;">Frame Photo Coming Soon</div>
                     {% endif %}
-
                     <h3>{{ frame['frame_name'] }}</h3>
-
                     <p>₹{{ "%.2f"|format(frame['price']) }} / Piece</p>
-
                     {% if frame['stock'] >= 10 and frame['status'] == 'Active' %}
-
                         <form action="/add-to-cart" method="POST">
-
-                            <input
-                                type="hidden"
-                                name="frame_id"
-                                value="{{ frame['id'] }}"
-                            >
-
+                            <input type="hidden" name="frame_id" value="{{ frame['id'] }}">
                             <label>Quantity (10 to {{ frame['stock'] }})</label>
-
                             <div class="quantity-box">
-
-                                <button
-                                    type="button"
-                                    onclick="changeQty({{ frame['id'] }}, -1)"
-                                >−</button>
-
-                                <input
-                                    type="number"
-                                    name="quantity"
-                                    id="qty-{{ frame['id'] }}"
-                                    min="10"
-                                    max="{{ frame['stock'] }}"
-                                    value="10"
-                                    step="1"
-                                    data-price="{{ frame['price'] }}"
-                                    oninput="calculateTotal({{ frame['id'] }})"
-                                    required
-                                >
-
-                                <button
-                                    type="button"
-                                    onclick="changeQty({{ frame['id'] }}, 1)"
-                                >+</button>
-
+                                <button type="button" onclick="changeQty({{ frame['id'] }}, -1)">−</button>
+                                <input type="number" name="quantity" id="qty-{{ frame['id'] }}" min="10" max="{{ frame['stock'] }}" value="10" step="1" data-price="{{ frame['price'] }}" oninput="calculateTotal({{ frame['id'] }})" required>
+                                <button type="button" onclick="changeQty({{ frame['id'] }}, 1)">+</button>
                             </div>
-
-                            <h3 id="total-{{ frame['id'] }}">
-                                Total: ₹{{ "%.2f"|format(frame['price'] * 10) }}
-                            </h3>
-
-                            <button type="submit" class="btn">
-                                ADD TO CART
-                            </button>
-
+                            <h3 id="total-{{ frame['id'] }}">Total: ₹{{ "%.2f"|format(frame['price'] * 10) }}</h3>
+                            <button type="submit" class="btn">ADD TO CART</button>
                         </form>
-
                     {% else %}
-
-                        <h3 style="color:#ff5555; margin-top:20px;">
-                            OUT OF STOCK
-                        </h3>
-
+                        <h3 style="color:#ff5555; margin-top:20px;">OUT OF STOCK</h3>
                     {% endif %}
-
                 </div>
-
             {% endfor %}
-
         {% else %}
-
-            <p style="grid-column:1/-1; text-align:center;">
-                No frames available right now.
-            </p>
-
+            <p style="grid-column:1/-1; text-align:center;">No frames available right now.</p>
         {% endif %}
-
     </div>
 </section>
-
 <section id="about" class="about">
     <h2>About Ranbir Studio</h2>
     <p>Your trusted Photo & Framing Lab in Bahadurganj.</p>
 </section>
-
 <footer id="contact">
     <h2>Contact Us</h2>
     <p>Call: +91 7492072547</p>
     <p>Ranbir Studio Bahadurganj</p>
 </footer>
-
 <script>
-
 function changeQty(id, change) {
-
     const input = document.getElementById("qty-" + id);
-
-    const min = Number(input.min);
-    const max = Number(input.max);
-
+    const min = Number(input.min), max = Number(input.max);
     let qty = Number(input.value) || min;
-
     qty = Math.max(min, Math.min(max, qty + change));
-
     input.value = qty;
-
     calculateTotal(id);
 }
-
 function calculateTotal(id) {
-
     const input = document.getElementById("qty-" + id);
     const total = document.getElementById("total-" + id);
-
-    const qty = Number(input.value);
-    const min = Number(input.min);
-    const max = Number(input.max);
-    const price = Number(input.dataset.price);
-
+    const qty = Number(input.value), min = Number(input.min), max = Number(input.max), price = Number(input.dataset.price);
     if (!Number.isInteger(qty) || qty < min || qty > max) {
-        total.textContent =
-            "Quantity " + min + " se " + max + " ke beech rakhein";
+        total.textContent = "Quantity " + min + " se " + max + " ke beech rakhein";
         return;
     }
-
-    total.textContent =
-        "Total: ₹" + (qty * price).toFixed(2);
+    total.textContent = "Total: ₹" + (qty * price).toFixed(2);
 }
-
 </script>
-
 </body>
 </html>

@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -6,131 +5,52 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Customer Login - Ranbir Studio</title>
     <link rel="stylesheet" href="/static/css/style.css">
-
-    <style>
-        .login-box {
-            max-width: 450px;
-            margin: 50px auto;
-            padding: 30px;
-            background: #1c1c1c;
-            border: 1px solid #d6b45c;
-            border-radius: 12px;
-        }
-
-        .login-box h2 {
-            color: #d6b45c;
-            text-align: center;
-            margin-bottom: 25px;
-        }
-
-        .login-box label {
-            color: #d6b45c;
-        }
-
-        .login-box input {
-            width: 100%;
-            padding: 13px;
-            margin: 8px 0 18px;
-            background: #101010;
-            color: white;
-            border: 1px solid #d6b45c;
-            border-radius: 5px;
-            box-sizing: border-box;
-        }
-
-        .login-box button {
-            padding: 13px;
-            background: #d6b45c;
-            color: #111;
-            border: none;
-            font-weight: bold;
-            cursor: pointer;
-            border-radius: 5px;
-        }
-
-        .login-box .submit-btn {
-            width: 100%;
-        }
-
-        .password-row {
-            display: flex;
-            gap: 8px;
-            align-items: center;
-        }
-
-        .password-row input {
-            flex: 1;
-            min-width: 0;
-        }
-
-        .message {
-            color: #d6b45c;
-            text-align: center;
-        }
-
-        .login-box p {
-            color: white;
-            text-align: center;
-        }
-
-        .login-box a {
-            color: #d6b45c;
-        }
-    </style>
+    <link rel="stylesheet" href="/static/css/auth.css">
 </head>
-
-<body>
-
-<header>
-    <h1>RANBIR STUDIO</h1>
-    <p>PHOTO & FRAMING LAB</p>
+<body class="auth-page">
+<header class="auth-header">
+    <div class="auth-brand">RANBIR STUDIO</div>
+    <div class="auth-tagline">PHOTO & FRAMING LAB</div>
 </header>
-
-<div class="login-box">
-
-    <h2>Customer Login</h2>
-
-    {% with messages = get_flashed_messages() %}
-        {% for message in messages %}
-            <p class="message">{{ message }}</p>
-        {% endfor %}
-    {% endwith %}
-
-    <form method="POST" action="/login">
-
-        <label>Mobile Number *</label>
-        <input type="tel" name="mobile"
-               placeholder="Enter mobile number"
-               pattern="[0-9]{10}" maxlength="10" required>
-
-        <label>Password *</label>
-
-        <div class="password-row">
-            <input type="password" id="login_password"
-                   name="password"
-                   placeholder="Enter Password" required>
-
-            <button type="button"
-                    onclick="togglePassword()">👁</button>
-        </div>
-
-        <button type="submit" class="submit-btn">
-            Login
-        </button>
-
-    </form>
-
-    <p>New Customer? <a href="/register">Create Account</a></p>
-
-</div>
-
+<main class="auth-main">
+    <section class="auth-copy">
+        <span class="auth-eyebrow">A place for your memories</span>
+        <h1>Every memory deserves a beautiful frame.</h1>
+        <p>Welcome back to Ranbir Studio. Sign in to explore your account, orders and favourite frames.</p>
+    </section>
+    <aside class="auth-art" aria-hidden="true">
+        <span class="auth-chip auth-chip-one">Made to keep memories</span>
+        <div class="frame-art"><div class="frame-art-inner">
+            <svg viewBox="0 0 80 80"><rect x="10" y="10" width="60" height="60" rx="2"/><path d="M18 58l16-18 10 10 8-9 10 17"/><circle cx="29" cy="28" r="6"/></svg>
+        </div></div>
+        <span class="auth-chip auth-chip-two">🖼 &nbsp; Photo & framing</span>
+    </aside>
+    <section class="auth-form-panel">
+        <h2>Welcome back</h2>
+        <p class="auth-intro">Please enter your details to sign in.</p>
+        {% with messages = get_flashed_messages() %}
+            {% for message in messages %}
+                <p class="auth-message">{{ message }}</p>
+            {% endfor %}
+        {% endwith %}
+        <form class="auth-form" method="POST" action="/login">
+            <label for="mobile">Mobile Number *</label>
+            <input id="mobile" type="tel" name="mobile" placeholder="Enter mobile number" pattern="[0-9]{10}" maxlength="10" required>
+            <label for="login_password">Password *</label>
+            <div class="auth-password-row">
+                <input type="password" id="login_password" name="password" placeholder="Enter password" required>
+                <button class="toggle-btn" type="button" onclick="togglePassword()" aria-label="Show or hide password">◉</button>
+            </div>
+            <button type="submit" class="submit-btn">Login to your account</button>
+        </form>
+        <p class="auth-foot">New Customer? <a href="/register">Create Account</a></p>
+    </section>
+</main>
 <script>
     function togglePassword() {
         const field = document.getElementById("login_password");
-
         field.type = field.type === "password" ? "text" : "password";
     }
 </script>
-
 </body>
 </html>
