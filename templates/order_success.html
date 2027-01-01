@@ -1,0 +1,175 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Order Request - Ranbir Studio</title>
+
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            padding: 20px;
+            background: #101010;
+            color: #fff;
+            font-family: Arial, sans-serif;
+        }
+
+        .container {
+            max-width: 700px;
+            margin: 45px auto;
+            background: #1b1b1b;
+            border: 1px solid #444;
+            border-radius: 10px;
+            padding: 25px;
+        }
+
+        h1, h2 {
+            color: #d5b15b;
+        }
+
+        .status {
+            padding: 14px;
+            background: #352b16;
+            border: 1px solid #92702b;
+            border-radius: 7px;
+            line-height: 1.6;
+        }
+
+        .item {
+            display: flex;
+            justify-content: space-between;
+            gap: 12px;
+            padding: 12px 0;
+            border-bottom: 1px solid #444;
+        }
+
+        .muted {
+            color: #ccc;
+            line-height: 1.6;
+        }
+
+        .total {
+            font-size: 19px;
+            color: #d5b15b;
+            font-weight: bold;
+        }
+
+        a {
+            display: inline-block;
+            margin-top: 20px;
+            padding: 12px 20px;
+            background: #c9a34a;
+            color: #111;
+            text-decoration: none;
+            border-radius: 6px;
+            font-weight: bold;
+        }
+
+        .invoice-button {
+            background: #28a745;
+            color: #fff;
+            margin-left: 8px;
+        }
+
+        @media (max-width: 600px) {
+            .container {
+                padding: 18px;
+                margin: 15px auto;
+            }
+
+            .invoice-button {
+                margin-left: 0;
+                margin-top: 12px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="container">
+
+    <h1>Order Request Saved</h1>
+
+    <div class="status">
+        <strong>Order #{{ order.id }}</strong><br>
+        Payment Status: {{ order.payment_status }}<br>
+        Order Status: {{ order.order_status }}<br><br>
+
+        This order is not yet confirmed or paid.
+        The payment option will be available after
+        the UPI payment gateway is integrated.
+    </div>
+
+    <h2>Order Items</h2>
+
+    {% for item in items %}
+    <div class="item">
+        <div>
+            <strong>{{ item.frame_name }}</strong><br>
+            <span class="muted">
+                Quantity: {{ item.quantity }}
+            </span>
+        </div>
+
+        <strong>
+            ₹{{ "%.2f"|format(item.item_total) }}
+        </strong>
+    </div>
+    {% endfor %}
+
+    <h2>Delivery Address</h2>
+
+    <p class="muted">
+        {{ order.full_address }}<br>
+        {{ order.city }}, {{ order.district }}<br>
+        {{ order.state }} - {{ order.pin_code }}
+    </p>
+
+    <h2>Amount Details</h2>
+
+    <p>Subtotal:
+        ₹{{ "%.2f"|format(order.subtotal) }}
+    </p>
+
+    {% if order.delivery_charge is not none %}
+        <p>Delivery Charge:
+            ₹{{ "%.2f"|format(order.delivery_charge) }}
+        </p>
+    {% else %}
+        <p class="muted">
+            Delivery Charge: Manual Confirmation Required
+        </p>
+    {% endif %}
+
+    <p class="total">
+        Current Amount: ₹{{ "%.2f"|format(order.total_amount) }}
+    </p>
+
+    <p class="muted">
+        {% if order.delivery_status == "Calculated" %}
+            Road distance: {{ order.distance_km }} KM
+        {% else %}
+            Delivery distance and final delivery charge
+            are yet to be confirmed.
+        {% endif %}
+    </p>
+
+    <a href="/my-orders">View My Orders</a>
+
+    <a
+        href="/download-invoice/{{ order.id }}"
+        class="invoice-button"
+    >
+        Download Invoice PDF
+    </a>
+
+</div>
+
+</body>
+</html>

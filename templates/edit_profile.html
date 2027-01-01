@@ -1,0 +1,152 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Edit Profile & Password - Ranbir Studio</title>
+
+    <style>
+        body {
+            background: #111;
+            color: white;
+            font-family: Arial, sans-serif;
+            margin: 0;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 550px;
+            margin: 30px auto;
+            background: #222;
+            padding: 25px;
+            border: 1px solid #d6b45c;
+            border-radius: 10px;
+        }
+
+        h1, h2 {
+            color: #d6b45c;
+        }
+
+        h1 {
+            text-align: center;
+        }
+
+        label {
+            display: block;
+            margin-top: 15px;
+        }
+
+        input {
+            width: 100%;
+            box-sizing: border-box;
+            padding: 12px;
+            margin-top: 7px;
+            border: 1px solid #777;
+            border-radius: 5px;
+            background: #333;
+            color: white;
+        }
+
+        button, .back {
+            display: inline-block;
+            margin-top: 20px;
+            padding: 12px 20px;
+            background: #d6b45c;
+            color: black;
+            border: none;
+            border-radius: 5px;
+            text-decoration: none;
+            font-weight: bold;
+            cursor: pointer;
+        }
+
+        .back {
+            margin-right: 10px;
+        }
+
+        .note {
+            color: #ccc;
+            font-size: 13px;
+        }
+
+        .flash {
+            color: #f0d47c;
+            text-align: center;
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="container">
+
+    <h1>Edit Profile & Password</h1>
+
+    {% with messages = get_flashed_messages() %}
+        {% for message in messages %}
+            <p class="flash">{{ message }}</p>
+        {% endfor %}
+    {% endwith %}
+
+    <form method="POST">
+
+        <h2>Personal Details</h2>
+
+        <label>Full Name</label>
+        <input
+            type="text"
+            name="full_name"
+            value="{{ customer.full_name }}"
+            required
+        >
+
+        <label>Mobile Number</label>
+        <input
+            type="text"
+            value="{{ customer.mobile }}"
+            readonly
+        >
+        <p class="note">Mobile number changing facility will be added with OTP verification.</p>
+
+        <label>Gmail / Email (Optional)</label>
+        <input
+            type="email"
+            name="gmail"
+            value="{{ customer.gmail or '' }}"
+        >
+
+        <h2>Change Password</h2>
+        <p class="note">अगर Password नहीं बदलना है, तो नीचे के तीनों बॉक्स खाली छोड़ दें।</p>
+
+        <label>Current Password</label>
+        <input
+            type="password"
+            name="current_password"
+            autocomplete="current-password"
+        >
+
+        <label>New Password</label>
+        <input
+            type="password"
+            name="new_password"
+            autocomplete="new-password"
+        >
+
+        <label>Confirm New Password</label>
+        <input
+            type="password"
+            name="confirm_password"
+            autocomplete="new-password"
+        >
+
+        <button type="submit">Save Changes</button>
+
+        <a href="/dashboard" class="back">Back to Dashboard</a>
+
+    </form>
+
+</div>
+
+</body>
+</html>

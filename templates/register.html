@@ -1,0 +1,262 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Customer Registration - Ranbir Studio</title>
+    <link rel="stylesheet" href="/static/css/style.css">
+
+    <style>
+        .register-box {
+            max-width: 550px;
+            margin: 40px auto;
+            padding: 30px;
+            background: #1c1c1c;
+            border: 1px solid #d6b45c;
+            border-radius: 12px;
+        }
+
+        .register-box h2 {
+            color: #d6b45c;
+            text-align: center;
+            margin-bottom: 25px;
+        }
+
+        .register-box input,
+        .register-box select {
+            width: 100%;
+            padding: 13px;
+            margin: 8px 0 18px;
+            background: #101010;
+            color: white;
+            border: 1px solid #d6b45c;
+            border-radius: 5px;
+            box-sizing: border-box;
+        }
+
+        .register-box label {
+            color: #d6b45c;
+        }
+
+        .register-box button {
+            padding: 14px;
+            background: #d6b45c;
+            color: #111;
+            border: none;
+            font-weight: bold;
+            cursor: pointer;
+            border-radius: 5px;
+        }
+
+        .register-box .submit-btn {
+            width: 100%;
+        }
+
+        .password-row {
+            display: flex;
+            gap: 8px;
+            align-items: center;
+        }
+
+        .password-row input {
+            flex: 1;
+            min-width: 0;
+        }
+
+        .toggle-btn {
+            margin: 8px 0 18px;
+            padding: 12px !important;
+            font-size: 18px;
+        }
+
+        .message {
+            color: #d6b45c;
+            text-align: center;
+        }
+
+        select:disabled {
+            opacity: 0.5;
+        }
+    </style>
+</head>
+
+<body>
+
+<header>
+    <h1>RANBIR STUDIO</h1>
+    <p>PHOTO & FRAMING LAB</p>
+</header>
+
+<div class="register-box">
+
+    <h2>Customer Registration</h2>
+
+    {% with messages = get_flashed_messages() %}
+        {% for message in messages %}
+            <p class="message">{{ message }}</p>
+        {% endfor %}
+    {% endwith %}
+
+    <form method="POST" action="/register">
+
+        <label>Full Name *</label>
+        <input type="text" name="full_name"
+               placeholder="Enter your name" required>
+
+        <label>Mobile Number *</label>
+        <input type="tel" name="mobile"
+               placeholder="Enter mobile number"
+               pattern="[0-9]{10}" maxlength="10" required>
+
+        <label>Password *</label>
+        <div class="password-row">
+            <input type="password" id="password"
+                   name="password" placeholder="Create Password"
+                   minlength="8" required>
+            <button type="button" class="toggle-btn"
+                    onclick="togglePassword('password', this)">👁</button>
+        </div>
+
+        <label>Confirm Password *</label>
+        <div class="password-row">
+            <input type="password" id="confirm_password"
+                   name="confirm_password"
+                   placeholder="Confirm Password"
+                   minlength="8" required>
+            <button type="button" class="toggle-btn"
+                    onclick="togglePassword('confirm_password', this)">👁</button>
+        </div>
+
+        <label>Gmail (Optional)</label>
+        <input type="email" name="gmail"
+               placeholder="Enter Gmail (Optional)">
+
+        <label>Full Address *</label>
+        <input type="text" name="full_address"
+               placeholder="House No., Street, Area" required>
+
+        <label>State / Union Territory *</label>
+        <select name="state" id="state" required>
+            <option value="">Loading States...</option>
+        </select>
+
+        <label>District *</label>
+        <select name="district" id="district" required disabled>
+            <option value="">First Select State</option>
+        </select>
+
+        <label>City / Town *</label>
+        <input type="text" name="city"
+               placeholder="Enter City" required>
+
+        <label>PIN Code *</label>
+        <input type="text" name="pin_code"
+               placeholder="Enter PIN Code"
+               pattern="[0-9]{6}" maxlength="6" required>
+
+        <button type="submit" class="submit-btn">
+            Create Account
+        </button>
+
+    </form>
+</div>
+
+<script>
+    function togglePassword(id, button) {
+        const field = document.getElementById(id);
+
+        if (field.type === "password") {
+            field.type = "text";
+            button.textContent = "🙈";
+        } else {
+            field.type = "password";
+            button.textContent = "👁";
+        }
+    }
+
+    const stateSelect = document.getElementById("state");
+    const districtSelect = document.getElementById("district");
+
+    let locationData = [];
+
+    async function loadLocations() {
+        try {
+            const response = await fetch(
+                "https://raw.githubusercontent.com/CodingMation/indian-states-districts/main/data/india_states_districts.min.json"
+            );
+
+            if (!response.ok) {
+                throw new Error("Location data could not load");
+            }
+
+            const data = await response.json();
+
+            locationData = Array.isArray(data)
+                ? data
+                : (data.states || data.data || []);
+
+            stateSelect.innerHTML =
+                '<option value="">Select State / UT</option>';
+
+            locationData.forEach(item => {
+                const name = item.name || item.state || item.state_name;
+
+                if (!name) return;
+
+                const option = document.createElement("option");
+                option.value = name;
+                option.textContent = name;
+                stateSelect.appendChild(option);
+            });
+
+            if (stateSelect.options.length === 1) {
+                throw new Error("State list is empty");
+            }
+
+        } catch (error) {
+            stateSelect.innerHTML =
+                '<option value="">Could not load. Refresh page.</option>';
+
+            console.error(error);
+        }
+    }
+
+    stateSelect.addEventListener("change", function () {
+        const selectedState = this.value;
+
+        districtSelect.innerHTML =
+            '<option value="">Select District</option>';
+
+        districtSelect.disabled = true;
+
+        const selectedItem = locationData.find(item =>
+            (item.name || item.state || item.state_name)
+                === selectedState
+        );
+
+        if (!selectedItem) return;
+
+        const districts = selectedItem.districts || [];
+
+        districts.forEach(item => {
+            const districtName = typeof item === "string"
+                ? item
+                : (item.name || item.district || "");
+
+            if (!districtName) return;
+
+            const option = document.createElement("option");
+            option.value = districtName;
+            option.textContent = districtName;
+            districtSelect.appendChild(option);
+        });
+
+        districtSelect.disabled = false;
+    });
+
+    loadLocations();
+</script>
+
+</body>
+</html>

@@ -1,0 +1,192 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Ranbir Studio Bahadurganj</title>
+    <link rel="stylesheet" href="/static/css/style.css">
+</head>
+<body>
+
+<header>
+    <h1>RANBIR STUDIO</h1>
+    <p>PHOTO & FRAMING LAB</p>
+    <span>BAHADURGANJ</span>
+</header>
+
+<nav>
+    <a href="/">Home</a>
+    <a href="#frames">Photo Frames</a>
+    <a href="#about">About Us</a>
+    <a href="#contact">Contact</a>
+
+    <a href="/cart">My Cart</a>
+
+    {% if logged_in %}
+        <a href="/dashboard">My Dashboard</a>
+        <a href="/logout">Logout</a>
+    {% else %}
+        <a href="/login">Login</a>
+        <a href="/register">Register</a>
+    {% endif %}
+</nav>
+
+<section class="hero">
+    <h2>Make Your Memories Beautiful</h2>
+    <p>Premium Photo Frames & Quality Printing</p>
+    <a href="#frames" class="btn">Explore Our Collection</a>
+</section>
+
+<section id="frames" class="frames">
+    <h2>Our Photo Frames</h2>
+    <p>Beautiful frames for your precious memories.</p>
+
+    <div class="frame-gallery">
+
+        {% if frames %}
+
+            {% for frame in frames %}
+
+                <div class="frame-card">
+
+                    {% if frame['image'] %}
+                        <img
+                            src="{{ url_for('static', filename='uploads/frames/' ~ frame['image']) }}"
+                            alt="{{ frame['frame_name'] }}"
+                        >
+                    {% else %}
+                        <div style="height:210px; display:flex; align-items:center; justify-content:center; background:#111;">
+                            Frame Photo Coming Soon
+                        </div>
+                    {% endif %}
+
+                    <h3>{{ frame['frame_name'] }}</h3>
+
+                    <p>₹{{ "%.2f"|format(frame['price']) }} / Piece</p>
+
+                    {% if frame['stock'] >= 10 and frame['status'] == 'Active' %}
+
+                        <form action="/add-to-cart" method="POST">
+
+                            <input
+                                type="hidden"
+                                name="frame_id"
+                                value="{{ frame['id'] }}"
+                            >
+
+                            <label>Quantity (10 to {{ frame['stock'] }})</label>
+
+                            <div class="quantity-box">
+
+                                <button
+                                    type="button"
+                                    onclick="changeQty({{ frame['id'] }}, -1)"
+                                >−</button>
+
+                                <input
+                                    type="number"
+                                    name="quantity"
+                                    id="qty-{{ frame['id'] }}"
+                                    min="10"
+                                    max="{{ frame['stock'] }}"
+                                    value="10"
+                                    step="1"
+                                    data-price="{{ frame['price'] }}"
+                                    oninput="calculateTotal({{ frame['id'] }})"
+                                    required
+                                >
+
+                                <button
+                                    type="button"
+                                    onclick="changeQty({{ frame['id'] }}, 1)"
+                                >+</button>
+
+                            </div>
+
+                            <h3 id="total-{{ frame['id'] }}">
+                                Total: ₹{{ "%.2f"|format(frame['price'] * 10) }}
+                            </h3>
+
+                            <button type="submit" class="btn">
+                                ADD TO CART
+                            </button>
+
+                        </form>
+
+                    {% else %}
+
+                        <h3 style="color:#ff5555; margin-top:20px;">
+                            OUT OF STOCK
+                        </h3>
+
+                    {% endif %}
+
+                </div>
+
+            {% endfor %}
+
+        {% else %}
+
+            <p style="grid-column:1/-1; text-align:center;">
+                No frames available right now.
+            </p>
+
+        {% endif %}
+
+    </div>
+</section>
+
+<section id="about" class="about">
+    <h2>About Ranbir Studio</h2>
+    <p>Your trusted Photo & Framing Lab in Bahadurganj.</p>
+</section>
+
+<footer id="contact">
+    <h2>Contact Us</h2>
+    <p>Call: +91 7492072547</p>
+    <p>Ranbir Studio Bahadurganj</p>
+</footer>
+
+<script>
+
+function changeQty(id, change) {
+
+    const input = document.getElementById("qty-" + id);
+
+    const min = Number(input.min);
+    const max = Number(input.max);
+
+    let qty = Number(input.value) || min;
+
+    qty = Math.max(min, Math.min(max, qty + change));
+
+    input.value = qty;
+
+    calculateTotal(id);
+}
+
+function calculateTotal(id) {
+
+    const input = document.getElementById("qty-" + id);
+    const total = document.getElementById("total-" + id);
+
+    const qty = Number(input.value);
+    const min = Number(input.min);
+    const max = Number(input.max);
+    const price = Number(input.dataset.price);
+
+    if (!Number.isInteger(qty) || qty < min || qty > max) {
+        total.textContent =
+            "Quantity " + min + " se " + max + " ke beech rakhein";
+        return;
+    }
+
+    total.textContent =
+        "Total: ₹" + (qty * price).toFixed(2);
+}
+
+</script>
+
+</body>
+</html>

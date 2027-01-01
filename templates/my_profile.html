@@ -1,0 +1,105 @@
+```html
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>My Profile - Ranbir Studio</title>
+
+    <link rel="stylesheet" href="/static/css/style.css">
+
+    <style>
+        .profile-box {
+            max-width: 650px;
+            margin: 40px auto;
+            padding: 30px;
+            background: #222;
+            border: 1px solid #d6b45c;
+            border-radius: 12px;
+            color: white;
+        }
+
+        .profile-box h1 {
+            color: #d6b45c;
+            text-align: center;
+        }
+
+        .profile-detail {
+            padding: 13px;
+            margin: 12px 0;
+            background: #101010;
+            border: 1px solid #555;
+            border-radius: 5px;
+        }
+
+        .profile-detail strong {
+            color: #d6b45c;
+        }
+
+        .profile-box a {
+            display: inline-block;
+            margin-top: 20px;
+            margin-right: 10px;
+            padding: 12px 20px;
+            background: #d6b45c;
+            color: black;
+            text-decoration: none;
+            border-radius: 5px;
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="profile-box">
+
+    <h1>My Profile</h1>
+
+    <div class="profile-detail">
+        <strong>Full Name:</strong>
+        {{ customer['full_name'] }}
+    </div>
+
+    <div class="profile-detail">
+        <strong>Mobile Number:</strong>
+        {{ customer['mobile'] }}
+    </div>
+
+    <div class="profile-detail">
+        <strong>Gmail:</strong>
+        {{ customer['gmail'] or 'Not Added' }}
+    </div>
+
+    <div class="profile-detail">
+        <strong>Full Address:</strong>
+        {{ customer['full_address'] }}
+    </div>
+
+    <div class="profile-detail">
+        <strong>State:</strong>
+        {{ customer['state'] }}
+    </div>
+
+    <div class="profile-detail">
+        <strong>District:</strong>
+        {{ customer['district'] }}
+    </div>
+
+    <div class="profile-detail">
+        <strong>City / Town:</strong>
+        {{ customer['city'] }}
+    </div>
+
+    <div class="profile-detail">
+        <strong>PIN Code:</strong>
+        {{ customer['pin_code'] }}
+    </div>
+
+    <a href="/edit-profile">Edit Profile</a>
+    <a href="/dashboard">Back to Dashboard</a>
+
+</div>
+
+</body>
+</html>
+```

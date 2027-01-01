@@ -1,0 +1,285 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Manage Orders - Ranbir Studio</title>
+
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            background: #111;
+            color: white;
+            font-family: Arial, sans-serif;
+        }
+
+        header {
+            background: #222;
+            padding: 20px;
+            border-bottom: 1px solid #d6b45c;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 12px;
+        }
+
+        header h2 {
+            color: #d6b45c;
+            margin: 0;
+        }
+
+        .back {
+            background: #d6b45c;
+            color: #111;
+            padding: 10px 16px;
+            border-radius: 5px;
+            text-decoration: none;
+            font-weight: bold;
+        }
+
+        .container {
+            max-width: 1100px;
+            margin: 30px auto;
+            padding: 15px;
+        }
+
+        .order-card {
+            background: #222;
+            border: 1px solid #d6b45c;
+            border-radius: 10px;
+            padding: 22px;
+            margin-bottom: 22px;
+        }
+
+        .order-card h2 {
+            color: #d6b45c;
+            margin-top: 0;
+        }
+
+        .details {
+            line-height: 1.8;
+            color: #ddd;
+            overflow-wrap: anywhere;
+        }
+
+        .items {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 15px;
+        }
+
+        .items th,
+        .items td {
+            border: 1px solid #555;
+            padding: 10px;
+            text-align: left;
+        }
+
+        .items th {
+            background: #333;
+            color: #d6b45c;
+        }
+
+        .items td {
+            color: white;
+        }
+
+        .status-form {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+            margin-top: 20px;
+        }
+
+        select {
+            padding: 11px;
+            background: #111;
+            color: white;
+            border: 1px solid #d6b45c;
+            border-radius: 5px;
+            min-width: 170px;
+        }
+
+        button {
+            padding: 11px 18px;
+            background: #16a34a;
+            color: white;
+            border: none;
+            border-radius: 5px;
+            font-weight: bold;
+            cursor: pointer;
+        }
+
+        button:hover {
+            background: #15803d;
+        }
+
+        .empty {
+            background: #222;
+            padding: 25px;
+            border: 1px solid #d6b45c;
+            border-radius: 8px;
+            text-align: center;
+            color: #ccc;
+        }
+
+        .flash {
+            background: #333;
+            border: 1px solid #d6b45c;
+            padding: 12px;
+            margin-bottom: 15px;
+            border-radius: 5px;
+        }
+
+        @media (max-width: 600px) {
+            .items {
+                font-size: 13px;
+            }
+
+            .items th,
+            .items td {
+                padding: 7px;
+            }
+
+            .order-card {
+                padding: 14px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<header>
+    <h2>Manage Orders</h2>
+    <a href="/admin-dashboard" class="back">Back to Dashboard</a>
+</header>
+
+<div class="container">
+
+    {% with messages = get_flashed_messages() %}
+        {% for message in messages %}
+            <div class="flash">{{ message }}</div>
+        {% endfor %}
+    {% endwith %}
+
+    <h2 style="color:#d6b45c;">All Customer Orders</h2>
+
+    {% if orders %}
+
+        {% for order in orders %}
+
+            <div class="order-card">
+
+                <h2>
+                    Order #{{ order.id }}
+                    ({{ order.order_type }})
+                </h2>
+
+                <div class="details">
+                    <strong>Customer:</strong> {{ order.customer_name }}<br>
+
+                    <strong>Mobile:</strong> {{ order.mobile }}<br>
+
+                    <strong>Order Date:</strong> {{ order.order_date }}<br>
+
+                    <strong>Total Amount:</strong>
+                    ₹{{ "%.2f"|format(order.total_amount) }}<br>
+
+                    <strong>Payment Status:</strong>
+                    {{ order.payment_status }}<br>
+
+                    <strong>Order Status:</strong>
+                    {{ order.order_status }}<br>
+
+                    {% if order.address %}
+                        <strong>Delivery Address:</strong>
+                        {{ order.address }}<br>
+
+                        <strong>Delivery Status:</strong>
+                        {{ order.delivery_status }}<br>
+
+                        <strong>Delivery Charge:</strong>
+                        {% if order.delivery_charge is not none %}
+                            ₹{{ "%.2f"|format(order.delivery_charge) }}
+                        {% else %}
+                            Manual Confirmation Required
+                        {% endif %}
+                        <br>
+                    {% endif %}
+                </div>
+
+                <h3 style="color:#d6b45c;">Ordered Frames</h3>
+
+                <table class="items">
+                    <thead>
+                        <tr>
+                            <th>Frame</th>
+                            <th>Quantity</th>
+                            <th>Price / Piece</th>
+                            <th>Item Total</th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+                        {% for item in order["items"] %}
+                            <tr>
+                                <td>{{ item.frame_name }}</td>
+                                <td>{{ item.quantity }}</td>
+                                <td>
+                                    ₹{{ "%.2f"|format(item.price_per_piece) }}
+                                </td>
+                                <td>
+                                    ₹{{ "%.2f"|format(item.item_total) }}
+                                </td>
+                            </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+
+                <form
+                    class="status-form"
+                    method="POST"
+                    action="/admin-update-order-status/{{ order.order_type }}/{{ order.id }}"
+                >
+
+                    <select name="order_status" required>
+                        {% for status in order_statuses %}
+                            <option
+                                value="{{ status }}"
+                                {% if order.order_status == status %}selected{% endif %}
+                            >
+                                {{ status }}
+                            </option>
+                        {% endfor %}
+                    </select>
+
+                    <button type="submit">
+                        Update Order Status
+                    </button>
+
+                </form>
+
+            </div>
+
+        {% endfor %}
+
+    {% else %}
+
+        <div class="empty">
+            No orders found.
+        </div>
+
+    {% endif %}
+
+</div>
+
+</body>
+</html>

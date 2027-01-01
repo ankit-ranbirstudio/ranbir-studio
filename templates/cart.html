@@ -1,0 +1,419 @@
+```html
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>My Cart - Ranbir Studio</title>
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            background: #101010;
+            color: #ffffff;
+            font-family: Arial, sans-serif;
+        }
+
+        header {
+            text-align: center;
+            padding: 35px 15px;
+            background: #080808;
+            border-bottom: 2px solid #c9a34a;
+        }
+
+        header h1 {
+            color: #d6b45c;
+            font-size: 38px;
+            letter-spacing: 5px;
+        }
+
+        header p {
+            color: #ffffff;
+            letter-spacing: 4px;
+            margin-top: 10px;
+        }
+
+        .cart-container {
+            width: 92%;
+            max-width: 1000px;
+            margin: 30px auto;
+        }
+
+        .cart-back {
+            display: inline-block;
+            color: #d6b45c;
+            text-decoration: none;
+            margin-bottom: 20px;
+        }
+
+        .cart-back:hover {
+            color: white;
+        }
+
+        .cart-message {
+            background: #252525;
+            padding: 12px;
+            margin-bottom: 15px;
+            border-left: 3px solid #c9a34a;
+            border-radius: 5px;
+        }
+
+        .cart-item {
+            display: flex;
+            align-items: center;
+            gap: 20px;
+            background: #1b1b1b;
+            border: 1px solid #333;
+            border-radius: 10px;
+            padding: 18px;
+            margin-bottom: 15px;
+            flex-wrap: wrap;
+        }
+
+        .cart-item img {
+            width: 120px;
+            height: 120px;
+            object-fit: cover;
+            border-radius: 7px;
+            background: #333;
+        }
+
+        .cart-details {
+            flex: 1;
+            min-width: 180px;
+        }
+
+        .cart-details h3 {
+            color: #d6b45c;
+            margin-bottom: 10px;
+        }
+
+        .cart-details p {
+            margin: 6px 0;
+            color: #ddd;
+        }
+
+        .cart-input {
+            width: 90px;
+            padding: 9px;
+            background: #080808;
+            color: white;
+            border: 1px solid #c9a34a;
+            border-radius: 5px;
+            margin-top: 8px;
+        }
+
+        .cart-remove-btn,
+        .cart-clear-btn {
+            padding: 10px 15px;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            font-weight: bold;
+            margin-top: 8px;
+        }
+
+        .cart-remove-btn {
+            background: #b52b2b;
+            color: white;
+        }
+
+        .cart-remove-btn:hover {
+            background: #e03939;
+        }
+
+        .cart-summary {
+            background: #1b1b1b;
+            border: 1px solid #c9a34a;
+            border-radius: 10px;
+            padding: 22px;
+            margin-top: 25px;
+            text-align: right;
+        }
+
+        .cart-summary h2 {
+            color: #d6b45c;
+            margin-bottom: 15px;
+        }
+
+        .cart-total {
+            font-size: 24px;
+            margin-bottom: 15px;
+        }
+
+        .cart-continue-btn {
+            background: #333;
+            color: white;
+            padding: 10px 15px;
+            border-radius: 5px;
+            text-decoration: none;
+            display: inline-block;
+            margin-top: 8px;
+        }
+
+        .checkout-btn {
+            display: block;
+            width: 100%;
+            padding: 15px;
+            margin-top: 15px;
+            background: #16a34a;
+            color: white;
+            border: none;
+            border-radius: 6px;
+            text-align: center;
+            text-decoration: none;
+            font-size: 17px;
+            font-weight: bold;
+            cursor: pointer;
+        }
+
+        .checkout-btn:hover {
+            background: #15803d;
+        }
+
+        .cart-clear-btn {
+            background: #8d2020;
+            color: white;
+        }
+
+        .cart-clear-btn:hover {
+            background: #c03939;
+        }
+
+        .cart-empty {
+            text-align: center;
+            padding: 60px 15px;
+            background: #1b1b1b;
+            border-radius: 10px;
+        }
+
+        .cart-empty h2 {
+            color: #d6b45c;
+            margin-bottom: 15px;
+        }
+
+        .cart-empty .btn {
+            display: inline-block;
+            background: #d6b45c;
+            color: #111;
+            padding: 14px 28px;
+            text-decoration: none;
+            font-weight: bold;
+            border-radius: 5px;
+        }
+
+        @media(max-width: 600px) {
+            header h1 {
+                font-size: 28px;
+            }
+
+            .cart-item {
+                align-items: flex-start;
+            }
+
+            .cart-item img {
+                width: 90px;
+                height: 90px;
+            }
+
+            .cart-summary {
+                text-align: center;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<header>
+    <h1>RANBIR STUDIO</h1>
+    <p>MY SHOPPING CART</p>
+</header>
+
+<div class="cart-container">
+
+    <a href="/" class="cart-back">← Continue Shopping</a>
+
+    {% with messages = get_flashed_messages() %}
+        {% for message in messages %}
+            <div class="cart-message">{{ message }}</div>
+        {% endfor %}
+    {% endwith %}
+
+    {% if cart_items %}
+
+        {% for item in cart_items %}
+
+            <div class="cart-item">
+
+                {% if item.image %}
+                    <img src="{{ url_for('static', filename='uploads/frames/' ~ item.image) }}"
+                         alt="{{ item.frame_name }}">
+                {% endif %}
+
+                <div class="cart-details">
+
+                    <h3>{{ item.frame_name }}</h3>
+
+                    <p>
+                        Price: ₹{{ "%.2f"|format(item.price) }} / Piece
+                    </p>
+
+                    <form action="/update-cart/{{ item.id }}"
+                          method="POST"
+                          class="quantity-form">
+
+                        <label>Quantity:</label><br>
+
+                        <input
+                            class="cart-input quantity-input"
+                            type="number"
+                            name="quantity"
+                            min="10"
+                            max="{{ item.stock }}"
+                            value="{{ item.quantity }}"
+                            data-price="{{ item.price }}"
+                            required
+                        >
+
+                    </form>
+
+                    <p>
+                        Item Total:
+                        ₹<span class="item-total">{{ "%.2f"|format(item.item_total) }}</span>
+                    </p>
+
+                    <form action="/remove-from-cart/{{ item.id }}"
+                          method="POST"
+                          onsubmit="return confirm('Remove this frame from cart?');">
+
+                        <button class="cart-remove-btn" type="submit">
+                            REMOVE
+                        </button>
+
+                    </form>
+
+                </div>
+
+            </div>
+
+        {% endfor %}
+
+        <div class="cart-summary">
+
+            <h2>Cart Summary</h2>
+
+            <p class="cart-total">
+                Grand Total:
+                ₹<strong id="grand-total">{{ "%.2f"|format(grand_total) }}</strong>
+            </p>
+
+            <p>Delivery charges will be calculated separately.</p>
+
+            <a href="/" class="cart-continue-btn">
+                CONTINUE SHOPPING
+            </a>
+
+            <a href="/checkout" class="checkout-btn">
+                PROCEED TO CHECKOUT
+            </a>
+
+            <form action="/clear-cart"
+                  method="POST"
+                  onsubmit="return confirm('Clear your complete cart?');">
+
+                <button class="cart-clear-btn" type="submit">
+                    CLEAR CART
+                </button>
+
+            </form>
+
+        </div>
+
+    {% else %}
+
+        <div class="cart-empty">
+            <h2>Your Cart is Empty!</h2>
+            <p>You have not added any frames to your cart yet.</p>
+
+            <a href="/" class="btn">SHOP NOW</a>
+        </div>
+
+    {% endif %}
+
+</div>
+
+<script>
+document.addEventListener("DOMContentLoaded", function() {
+
+    const quantityInputs = document.querySelectorAll(".quantity-input");
+    const grandTotalElement = document.getElementById("grand-total");
+
+    let saveTimers = {};
+
+    function updateCartTotal() {
+
+        let grandTotal = 0;
+
+        quantityInputs.forEach(function(input) {
+
+            let quantity = parseInt(input.value) || 0;
+            const price = parseFloat(input.dataset.price) || 0;
+
+            const cartItem = input.closest(".cart-item");
+            const itemTotalElement = cartItem.querySelector(".item-total");
+
+            const itemTotal = quantity * price;
+
+            itemTotalElement.textContent = itemTotal.toFixed(2);
+
+            grandTotal += itemTotal;
+
+        });
+
+        if (grandTotalElement) {
+            grandTotalElement.textContent = grandTotal.toFixed(2);
+        }
+    }
+
+    quantityInputs.forEach(function(input, index) {
+
+        input.addEventListener("input", function() {
+
+            updateCartTotal();
+
+            clearTimeout(saveTimers[index]);
+
+            saveTimers[index] = setTimeout(function() {
+
+                const quantity = Number(input.value);
+                const min = Number(input.min);
+                const max = Number(input.max);
+
+                if (
+                    !Number.isInteger(quantity) ||
+                    quantity < min ||
+                    quantity > max
+                ) {
+                    return;
+                }
+
+                input.closest("form").requestSubmit();
+
+            }, 700);
+
+        });
+
+    });
+
+});
+</script>
+
+</body>
+</html>
+```

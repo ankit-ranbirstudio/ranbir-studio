@@ -1,0 +1,354 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Checkout - Ranbir Studio</title>
+
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            padding: 20px;
+            background: #101010;
+            color: #fff;
+            font-family: Arial, sans-serif;
+        }
+
+        .container {
+            max-width: 850px;
+            margin: 20px auto;
+            background: #191919;
+            padding: 25px;
+            border: 1px solid #444;
+            border-radius: 10px;
+        }
+
+        h1, h2 {
+            color: #d5b15b;
+        }
+
+        h1 {
+            text-align: center;
+            margin-bottom: 25px;
+        }
+
+        h2 {
+            font-size: 20px;
+            border-bottom: 1px solid #444;
+            padding-bottom: 10px;
+            margin-top: 25px;
+        }
+
+        label {
+            display: block;
+            margin: 14px 0 7px;
+            color: #ddd;
+        }
+
+        input {
+            width: 100%;
+            padding: 12px;
+            background: #252525;
+            border: 1px solid #555;
+            border-radius: 5px;
+            color: white;
+            font-size: 15px;
+        }
+
+        .summary {
+            background: #222;
+            padding: 15px;
+            border-radius: 7px;
+            margin-top: 15px;
+        }
+
+        .item {
+            display: flex;
+            justify-content: space-between;
+            gap: 15px;
+            padding: 10px 0;
+            border-bottom: 1px solid #444;
+        }
+
+        .amount-row {
+            display: flex;
+            justify-content: space-between;
+            gap: 15px;
+            padding: 9px 0;
+        }
+
+        .total {
+            border-top: 1px solid #d5b15b;
+            margin-top: 10px;
+            padding-top: 15px;
+            color: #d5b15b;
+            font-size: 19px;
+            font-weight: bold;
+        }
+
+        .info {
+            color: #bbb;
+            font-size: 14px;
+            line-height: 1.6;
+        }
+
+        .warning {
+            background: #302819;
+            border: 1px solid #8a6b2c;
+            color: #f1d58d;
+            padding: 13px;
+            border-radius: 6px;
+            margin-top: 18px;
+            line-height: 1.5;
+        }
+
+        .green-button {
+            display: block;
+            width: 100%;
+            padding: 15px;
+            margin-top: 20px;
+            background: #16a34a;
+            color: white;
+            border: none;
+            border-radius: 6px;
+            font-size: 16px;
+            font-weight: bold;
+            cursor: pointer;
+        }
+
+        .green-button:hover {
+            background: #15803d;
+        }
+
+        .green-button:disabled {
+            background: #555;
+            cursor: not-allowed;
+        }
+
+        .back-link {
+            display: block;
+            text-align: center;
+            color: #d5b15b;
+            margin-top: 18px;
+            text-decoration: none;
+        }
+
+        @media (max-width: 600px) {
+            body {
+                padding: 10px;
+            }
+
+            .container {
+                padding: 17px;
+                margin: 5px auto;
+            }
+
+            .item, .amount-row {
+                font-size: 14px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="container">
+
+    <h1>Checkout</h1>
+
+    <form method="POST" action="/checkout" id="checkoutForm">
+
+        <h2>Delivery Address</h2>
+
+        <label>Full Address</label>
+        <input
+            type="text"
+            name="full_address"
+            value="{{ form_address.full_address if form_address else customer.full_address }}"
+            required
+        >
+
+        <label>State</label>
+        <input
+            type="text"
+            name="state"
+            value="{{ form_address.state if form_address else customer.state }}"
+            required
+        >
+
+        <label>District</label>
+        <input
+            type="text"
+            name="district"
+            value="{{ form_address.district if form_address else customer.district }}"
+            required
+        >
+
+        <label>City</label>
+        <input
+            type="text"
+            name="city"
+            value="{{ form_address.city if form_address else customer.city }}"
+            required
+        >
+
+        <label>PIN Code</label>
+        <input
+            type="text"
+            name="pin_code"
+            maxlength="6"
+            value="{{ form_address.pin_code if form_address else customer.pin_code }}"
+            required
+        >
+
+        <p class="info">
+            The address entered here will be used only for this order.
+            Your saved profile address will not be changed.
+        </p>
+
+        <h2>Order Summary</h2>
+
+        <div class="summary">
+
+            {% for item in cart_items %}
+            <div class="item">
+                <span>
+                    {{ item.frame_name }} × {{ item.quantity }}
+                </span>
+
+                <span>
+                    ₹{{ "%.2f"|format(item.item_total) }}
+                </span>
+            </div>
+            {% endfor %}
+
+            <div class="amount-row">
+                <strong>Total Quantity</strong>
+                <strong>{{ total_quantity }}</strong>
+            </div>
+
+            <div class="amount-row">
+                <strong>Subtotal</strong>
+                <strong>₹{{ "%.2f"|format(subtotal) }}</strong>
+            </div>
+
+            {% if delivery_quote %}
+
+                <div class="amount-row">
+                    <span>Estimated Packed Weight</span>
+                    <span>{{ delivery_quote.estimated_weight }} KG</span>
+                </div>
+
+                <div class="amount-row">
+                    <span>Road Distance</span>
+                    <span>{{ delivery_quote.distance_km }} KM</span>
+                </div>
+
+                <div class="amount-row">
+                    <strong>Delivery Charges</strong>
+                    <strong>
+                        ₹{{ "%.2f"|format(delivery_quote.delivery_charge) }}
+                    </strong>
+                </div>
+
+                <div class="amount-row total">
+                    <span>Grand Total</span>
+                    <span>
+                        ₹{{ "%.2f"|format(delivery_quote.total_amount) }}
+                    </span>
+                </div>
+
+            {% else %}
+
+                <div class="warning" id="calculatingMessage">
+                    Calculating delivery charges automatically. Please wait...
+                </div>
+
+                {% if delivery_error %}
+                    <div class="warning">
+                        {{ delivery_error }}
+                    </div>
+                {% endif %}
+
+            {% endif %}
+
+        </div>
+
+        {% if delivery_quote %}
+
+            <div class="warning">
+                Delivery charges are estimated using packed weight
+                and Google Maps road distance. Final courier charges
+                may vary.
+            </div>
+
+            <h2>Payment Information</h2>
+
+            <p class="info">
+                Payment Method: UPI<br>
+                Payment gateway is not connected yet.
+                This submission will create an order request with
+                Pending Payment status. It will not confirm payment
+                or deduct stock.
+            </p>
+
+            <button
+                type="submit"
+                name="action"
+                value="submit"
+                class="green-button"
+            >
+                SUBMIT ORDER REQUEST
+            </button>
+
+        {% else %}
+
+            <button
+                type="button"
+                class="green-button"
+                disabled
+            >
+                PLEASE WAIT...
+            </button>
+
+        {% endif %}
+
+    </form>
+
+    <a href="/cart" class="back-link">← Back to Cart</a>
+
+</div>
+
+{% if not delivery_quote and not delivery_error %}
+<script>
+    document.addEventListener("DOMContentLoaded", function () {
+        const form = document.getElementById("checkoutForm");
+
+        if (form && !sessionStorage.getItem("deliveryCalculationStarted")) {
+            sessionStorage.setItem("deliveryCalculationStarted", "yes");
+
+            const actionInput = document.createElement("input");
+            actionInput.type = "hidden";
+            actionInput.name = "action";
+            actionInput.value = "calculate";
+
+            form.appendChild(actionInput);
+            form.submit();
+        }
+    });
+</script>
+{% endif %}
+
+{% if delivery_quote or delivery_error %}
+<script>
+    sessionStorage.removeItem("deliveryCalculationStarted");
+</script>
+{% endif %}
+
+</body>
+</html>

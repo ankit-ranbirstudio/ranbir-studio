@@ -1,0 +1,347 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Manage Frames - Ranbir Studio</title>
+
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            padding: 20px;
+            background: #101010;
+            color: white;
+            font-family: Arial, sans-serif;
+        }
+
+        .container {
+            max-width: 1100px;
+            margin: auto;
+        }
+
+        header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 15px;
+            margin-bottom: 25px;
+        }
+
+        h1, h2 {
+            color: #d6b45c;
+        }
+
+        a {
+            color: #d6b45c;
+            text-decoration: none;
+        }
+
+        .back {
+            padding: 10px 15px;
+            border: 1px solid #d6b45c;
+            border-radius: 6px;
+        }
+
+        .panel {
+            background: #202020;
+            border: 1px solid #444;
+            border-radius: 10px;
+            padding: 22px;
+            margin-bottom: 25px;
+        }
+
+        label {
+            display: block;
+            margin: 12px 0 6px;
+        }
+
+        input {
+            width: 100%;
+            padding: 12px;
+            background: #111;
+            color: white;
+            border: 1px solid #555;
+            border-radius: 6px;
+        }
+
+        input[type="file"] {
+            padding: 9px;
+        }
+
+        button {
+            padding: 11px 16px;
+            margin-top: 12px;
+            border: none;
+            border-radius: 6px;
+            background: #d6b45c;
+            color: #111;
+            font-weight: bold;
+            cursor: pointer;
+        }
+
+        .frame-list {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 18px;
+        }
+
+        .frame-card {
+            background: #202020;
+            border: 1px solid #444;
+            border-radius: 10px;
+            padding: 15px;
+        }
+
+        .frame-card img {
+            width: 100%;
+            height: 190px;
+            object-fit: contain;
+            background: #111;
+            border-radius: 7px;
+        }
+
+        .stock {
+            color: #d6b45c;
+            font-size: 18px;
+            font-weight: bold;
+        }
+
+        .message {
+            background: #292929;
+            border: 1px solid #d6b45c;
+            color: #d6b45c;
+            padding: 12px;
+            border-radius: 6px;
+            margin-bottom: 15px;
+        }
+
+        .inactive {
+            color: #ff7777;
+            font-weight: bold;
+        }
+
+        .section-title {
+            margin-top: 0;
+        }
+
+        .danger {
+            background: #9b3030;
+            color: white;
+        }
+
+        .form-divider {
+            border: 0;
+            border-top: 1px solid #444;
+            margin: 18px 0;
+        }
+
+        @media (max-width: 600px) {
+            body {
+                padding: 12px;
+            }
+
+            .panel {
+                padding: 15px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="container">
+
+    <header>
+        <h1>Ranbir Studio - Frame Management</h1>
+        <a class="back" href="/admin-dashboard">Back to Dashboard</a>
+    </header>
+
+    {% with messages = get_flashed_messages() %}
+        {% for message in messages %}
+            <div class="message">{{ message }}</div>
+        {% endfor %}
+    {% endwith %}
+
+
+    <!-- ADD NEW FRAME -->
+
+    <div class="panel">
+
+        <h2 class="section-title">Add New Frame</h2>
+
+        <form method="POST"
+              action="/admin-frames"
+              enctype="multipart/form-data">
+
+            <label>Frame Name</label>
+            <input type="text"
+                   name="frame_name"
+                   placeholder="Enter frame name"
+                   required>
+
+            <label>Price Per Piece (₹)</label>
+            <input type="number"
+                   name="price"
+                   min="0"
+                   step="0.01"
+                   placeholder="Enter price"
+                   required>
+
+            <label>Initial Stock Quantity</label>
+            <input type="number"
+                   name="stock"
+                   min="0"
+                   placeholder="Enter stock quantity"
+                   required>
+
+            <label>Frame Photo</label>
+            <input type="file"
+                   name="image"
+                   accept=".jpg,.jpeg,.png,.webp">
+
+            <button type="submit">ADD NEW FRAME</button>
+
+        </form>
+
+    </div>
+
+
+    <!-- ALL FRAMES -->
+
+    <h2>All Frames</h2>
+
+    {% if frames %}
+
+        <div class="frame-list">
+
+            {% for frame in frames %}
+
+                <div class="frame-card">
+
+                    {% if frame.image %}
+                        <img src="{{ url_for('static', filename='uploads/frames/' + frame.image) }}"
+                             alt="{{ frame.frame_name }}">
+                    {% else %}
+                        <img src="https://placehold.co/400x250/222222/D6B45C?text=No+Image"
+                             alt="No image">
+                    {% endif %}
+
+                    <h3>{{ frame.frame_name }}</h3>
+
+                    <p>Price: ₹{{ "%.2f"|format(frame.price) }}</p>
+
+                    <p class="stock">
+                        Available Stock: {{ frame.stock }} Pieces
+                    </p>
+
+                    {% if frame.status == 'Active' %}
+                        <p style="color:#70d890;">ACTIVE</p>
+                    {% else %}
+                        <p class="inactive">INACTIVE</p>
+                    {% endif %}
+
+
+                    {% if frame.status == 'Active' %}
+
+                        <hr class="form-divider">
+
+                        <!-- ADD STOCK -->
+
+                        <h3>Add New Stock</h3>
+
+                        <form method="POST"
+                              action="/admin-add-stock/{{ frame.id }}">
+
+                            <label>New Stock Quantity</label>
+
+                            <input type="number"
+                                   name="new_stock"
+                                   min="1"
+                                   placeholder="Enter new stock"
+                                   required>
+
+                            <button type="submit">
+                                ADD STOCK
+                            </button>
+
+                        </form>
+
+
+                        <hr class="form-divider">
+
+                        <!-- EDIT FRAME -->
+
+                        <h3>Edit Frame Details</h3>
+
+                        <form method="POST"
+                              action="/admin-update-frame/{{ frame.id }}"
+                              enctype="multipart/form-data">
+
+                            <label>Frame Name</label>
+
+                            <input type="text"
+                                   name="frame_name"
+                                   value="{{ frame.frame_name }}"
+                                   required>
+
+                            <label>Price Per Piece (₹)</label>
+
+                            <input type="number"
+                                   name="price"
+                                   min="0"
+                                   step="0.01"
+                                   value="{{ frame.price }}"
+                                   required>
+
+                            <label>Change Photo (Optional)</label>
+
+                            <input type="file"
+                                   name="image"
+                                   accept=".jpg,.jpeg,.png,.webp">
+
+                            <button type="submit">
+                                UPDATE FRAME
+                            </button>
+
+                        </form>
+
+
+                        <hr class="form-divider">
+
+                        <!-- DEACTIVATE FRAME -->
+
+                        <form method="POST"
+                              action="/admin-deactivate-frame/{{ frame.id }}"
+                              onsubmit="return confirm('Is frame ko inactive karna hai?');">
+
+                            <button type="submit" class="danger">
+                                DEACTIVATE FRAME
+                            </button>
+
+                        </form>
+
+                    {% endif %}
+
+                </div>
+
+            {% endfor %}
+
+        </div>
+
+    {% else %}
+
+        <div class="panel">
+            Abhi koi frame add nahi kiya gaya hai.
+        </div>
+
+    {% endif %}
+
+</div>
+
+</body>
+</html>

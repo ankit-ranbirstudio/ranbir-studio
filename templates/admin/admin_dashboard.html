@@ -1,0 +1,282 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Dashboard - Ranbir Studio</title>
+
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            padding: 20px;
+            background: #111;
+            color: white;
+            font-family: Arial, sans-serif;
+        }
+
+        .container {
+            max-width: 1100px;
+            margin: auto;
+        }
+
+        header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 15px;
+            padding: 20px;
+            background: #222;
+            border: 1px solid #d6b45c;
+            border-radius: 10px;
+            margin-bottom: 25px;
+        }
+
+        header h1 {
+            color: #d6b45c;
+            margin: 0;
+            font-size: 25px;
+        }
+
+        .logout {
+            background: #b91c1c;
+            color: white;
+            padding: 10px 18px;
+            text-decoration: none;
+            border-radius: 5px;
+            font-weight: bold;
+        }
+
+        .welcome {
+            color: #ccc;
+            margin-bottom: 20px;
+        }
+
+        .stats {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 18px;
+            margin-bottom: 30px;
+        }
+
+        .stat-card {
+            background: #222;
+            border: 1px solid #d6b45c;
+            border-radius: 10px;
+            padding: 22px;
+            text-align: center;
+        }
+
+        .stat-card h3 {
+            color: #d6b45c;
+            margin: 0 0 12px;
+            font-size: 17px;
+        }
+
+        .stat-card p {
+            font-size: 25px;
+            font-weight: bold;
+            margin: 0;
+        }
+
+        .section {
+            background: #222;
+            border: 1px solid #d6b45c;
+            border-radius: 10px;
+            padding: 22px;
+            margin-bottom: 25px;
+        }
+
+        .section h2 {
+            color: #d6b45c;
+            margin-top: 0;
+            margin-bottom: 12px;
+        }
+
+        .section p {
+            color: #ccc;
+            line-height: 1.6;
+        }
+
+        .action-btn {
+            display: inline-block;
+            background: #d6b45c;
+            color: #111;
+            padding: 12px 20px;
+            text-decoration: none;
+            border: none;
+            border-radius: 5px;
+            font-weight: bold;
+            cursor: pointer;
+            margin-top: 8px;
+        }
+
+        .action-btn:hover {
+            background: #edcf7c;
+        }
+
+        label {
+            display: block;
+            margin-top: 18px;
+            margin-bottom: 8px;
+            color: white;
+            font-weight: bold;
+        }
+
+        input {
+            width: 100%;
+            padding: 12px;
+            background: #111;
+            color: white;
+            border: 1px solid #555;
+            border-radius: 5px;
+            font-size: 16px;
+        }
+
+        .info {
+            color: #aaa;
+            font-size: 14px;
+        }
+
+        @media (max-width: 600px) {
+            body {
+                padding: 12px;
+            }
+
+            header {
+                padding: 16px;
+            }
+
+            header h1 {
+                font-size: 21px;
+            }
+
+            .section {
+                padding: 17px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="container">
+
+    <header>
+        <h1>Ranbir Studio Admin</h1>
+        <a href="/admin-logout" class="logout">Logout</a>
+    </header>
+
+    <p class="welcome">
+        Welcome, {{ admin_username }}
+    </p>
+
+    <!-- Dashboard Statistics -->
+    <div class="stats">
+
+        <div class="stat-card">
+            <h3>Total Customers</h3>
+            <p>{{ total_customers }}</p>
+        </div>
+
+        <div class="stat-card">
+            <h3>Total Orders</h3>
+            <p>{{ total_orders }}</p>
+        </div>
+
+        <div class="stat-card">
+            <h3>Total Sales</h3>
+            <p>₹{{ "%.2f"|format(total_sales) }}</p>
+        </div>
+
+        <div class="stat-card">
+            <h3>Pending Orders</h3>
+            <p>{{ pending_orders }}</p>
+        </div>
+
+    </div>
+
+    <!-- Order Management -->
+    <div class="section">
+        <h2>Order Management</h2>
+
+        <p>
+            View customer orders, check order details and manage order status.
+        </p>
+
+        <a href="/admin-orders" class="action-btn">
+            Manage Orders
+        </a>
+    </div>
+
+    <!-- Frame Management -->
+    <div class="section">
+        <h2>Frame Management</h2>
+
+        <p>
+            Add new frames, update frame details, manage prices,
+            upload photos and update stock.
+        </p>
+
+        <a href="/admin-frames" class="action-btn">
+            Manage Frames
+        </a>
+    </div>
+
+    <!-- Delivery Settings -->
+    <div class="section">
+
+        <h2>Delivery Settings</h2>
+
+        <p>
+            Update estimated weight per frame and delivery rate.
+            Updated settings will apply to new orders only.
+        </p>
+
+        <form method="POST" action="/admin-delivery-settings">
+
+            <label>Estimated Weight Per Frame (KG)</label>
+
+            <input
+                type="number"
+                name="frame_weight_kg"
+                value="{{ frame_weight_kg }}"
+                min="0.01"
+                max="100"
+                step="0.01"
+                required
+            >
+
+            <label>Delivery Rate (Per KG Per KM)</label>
+
+            <input
+                type="number"
+                name="rate"
+                value="{{ delivery_rate }}"
+                min="0.0001"
+                step="0.0001"
+                required
+            >
+
+            <button type="submit" class="action-btn">
+                Save Delivery Settings
+            </button>
+
+        </form>
+
+        <p class="info">
+            Delivery Formula:
+            Quantity × Weight Per Frame × Road Distance × Rate
+        </p>
+
+    </div>
+
+</div>
+
+</body>
+</html>
