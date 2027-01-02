@@ -482,3 +482,113 @@ footer p {
         padding: 6px;
     }
 }
+
+
+/* FINAL LISTING LAYOUT FIX: keep product information in one right-hand column. */
+#frames .frame-gallery {
+    display: flex !important;
+    flex-direction: column !important;
+    align-items: stretch;
+    gap: 16px;
+    width: min(100%, 1100px);
+    margin: 35px auto 0;
+}
+
+#frames .frame-card {
+    display: grid !important;
+    grid-template-columns: minmax(220px, 300px) minmax(0, 1fr) !important;
+    grid-template-rows: auto;
+    align-items: center;
+    gap: 22px;
+    width: 100%;
+    padding: 18px;
+    text-align: left;
+}
+
+#frames .frame-card > img,
+#frames .frame-card > div[style*="height:210px"] {
+    grid-column: 1;
+    grid-row: 1;
+    width: 100%;
+    height: 220px;
+    min-height: 220px;
+    object-fit: contain;
+    object-position: center;
+}
+
+#frames .frame-card > .frame-details {
+    grid-column: 2;
+    grid-row: 1;
+    min-width: 0;
+    width: 100%;
+    text-align: left;
+}
+
+#frames .frame-details h3 {
+    margin: 0 0 10px;
+    text-align: left;
+}
+
+#frames .frame-details p {
+    margin: 0 0 12px;
+    text-align: left;
+}
+
+#frames .frame-details form {
+    width: 100%;
+}
+
+#frames .frame-details .quantity-box {
+    justify-content: flex-start;
+}
+
+#frames .frame-details form > h3 {
+    margin: 12px 0;
+}
+
+@media (max-width: 640px) {
+    #frames .frame-card {
+        grid-template-columns: minmax(105px, 36%) minmax(0, 1fr) !important;
+        gap: 12px;
+        padding: 10px;
+        align-items: start;
+    }
+
+    #frames .frame-card > img,
+    #frames .frame-card > div[style*="height:210px"] {
+        height: 150px;
+        min-height: 150px;
+    }
+
+    #frames .frame-details h3 {
+        font-size: 16px;
+        overflow-wrap: anywhere;
+    }
+
+    #frames .frame-details p {
+        font-size: 14px;
+    }
+
+    #frames .frame-details .quantity-box {
+        flex-wrap: wrap;
+        gap: 5px;
+        margin: 8px 0;
+    }
+
+    #frames .frame-details .quantity-box button {
+        width: 28px;
+        height: 30px;
+        font-size: 18px;
+    }
+
+    #frames .frame-details .quantity-box input {
+        width: 44px;
+        height: 30px;
+        font-size: 14px;
+    }
+
+    #frames .frame-details .btn {
+        padding: 9px 10px;
+        font-size: 11px;
+    }
+}
