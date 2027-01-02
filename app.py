@@ -576,6 +576,10 @@ def create_table():
     conn.close()
 
 
+# Initialize the schema for both direct Python and WSGI/Gunicorn startup.
+create_table()
+
+
 # ==========================================
 # CUSTOMER HOME AND DASHBOARD
 # ==========================================
