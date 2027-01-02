@@ -4,6 +4,7 @@ import uuid
 import json
 import sqlite3
 import urllib.request
+import urllib.parse
 from io import BytesIO
 from datetime import datetime, timedelta
 
