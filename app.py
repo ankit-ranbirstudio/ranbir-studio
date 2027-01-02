@@ -37,6 +37,8 @@ ADMIN_USERNAME = os.environ.get("ADMIN_USERNAME", "").strip()
 ADMIN_PASSWORD = os.environ.get("ADMIN_PASSWORD", "")
 
 GOOGLE_MAPS_API_KEY = os.environ.get("GOOGLE_MAPS_API_KEY", "")
+DELHIVERY_API_TOKEN = os.environ.get("DELHIVERY_API_TOKEN", "").strip()
+DELHIVERY_ORIGIN_PIN = os.environ.get("DELHIVERY_ORIGIN_PIN", "855101").strip()
 STUDIO_ORIGIN = "Bahadurganj, Bihar, India"
 
 DEFAULT_DELIVERY_RATE = 0.3333
@@ -1177,35 +1179,81 @@ def get_validated_cart(conn):
 # BUILD DELIVERY QUOTE
 # ==========================================
 
+def get_delhivery_shipping_charge(destination_pin, chargeable_weight_kg):
+    """
+    Fetch an estimated Surface/Prepaid rate from Delhivery's production
+    invoice-charge API. The token is read only from server environment.
+    """
+    if not DELHIVERY_API_TOKEN:
+        app.logger.error("DELHIVERY_API_TOKEN is not configured")
+        return None
+
+    try:
+        chargeable_grams = max(1, int(round(chargeable_weight_kg * 1000)))
+        params = urllib.parse.urlencode({
+            "md": "S",
+            "cgm": chargeable_grams,
+            "o_pin": DELHIVERY_ORIGIN_PIN,
+            "d_pin": destination_pin,
+            "ss": "Delivered",
+            "pt": "Pre-paid"
+        })
+        url = (
+            "https://track.delhivery.com/api/kinko/v1/invoice/charges/.json?"
+            + params
+        )
+        req = urllib.request.Request(
+            url,
+            headers={
+                "Authorization": f"Token {DELHIVERY_API_TOKEN}",
+                "Content-Type": "application/json"
+            },
+            method="GET"
+        )
+        with urllib.request.urlopen(req, timeout=15) as response:
+            payload = json.loads(response.read().decode("utf-8"))
+
+        records = payload if isinstance(payload, list) else [payload]
+        for record in records:
+            if not isinstance(record, dict):
+                continue
+            amount = record.get("total_amount")
+            if amount is None:
+                amount = record.get("total")
+            if amount is not None:
+                amount = float(amount)
+                if amount >= 0:
+                    return round(amount, 2)
+
+        app.logger.error("Delhivery rate response had no total amount: %s", payload)
+        return None
+    except Exception:
+        app.logger.exception("Delhivery shipping rate request failed")
+        return None
+
+
 def build_delivery_quote(conn, cart_data, address):
-    destination = (
-        f"{address['full_address']}, {address['city']}, "
-        f"{address['district']}, {address['state']}, "
-        f"{address['pin_code']}, India"
-    )
-
-    distance_km = get_road_distance_km(destination)
-
-    if distance_km is None or distance_km <= 0:
+    if not DELHIVERY_API_TOKEN:
         return None
 
     settings = get_delivery_settings(conn)
-
-    estimated_weight, delivery_charge = calculate_delivery_charge(
-        cart_data["total_quantity"],
-        distance_km,
-        settings["rate"],
-        settings["frame_weight_kg"]
+    estimated_weight = round(
+        cart_data["total_quantity"] * settings["frame_weight_kg"], 2
+    )
+    delivery_charge = get_delhivery_shipping_charge(
+        address["pin_code"], estimated_weight
     )
 
+    if delivery_charge is None:
+        return None
+
     return {
-        "distance_km": distance_km,
+        "distance_km": None,
         "estimated_weight": estimated_weight,
-        "rate": settings["rate"],
+        "rate": 0,
+        "mode": "Surface",
         "delivery_charge": delivery_charge,
-        "total_amount": round(
-            cart_data["subtotal"] + delivery_charge, 2
-        )
+        "total_amount": round(cart_data["subtotal"] + delivery_charge, 2)
     }
 
 
@@ -1263,7 +1311,7 @@ def checkout():
             delivery_error=(
                 None if delivery_quote else
                 "Delivery charges could not be calculated. "
-                "Please check your Google Maps API setup or delivery address."
+                "Please check your Delhivery API token, pickup PIN and destination PIN."
             ),
             form_address=form_address
         )
@@ -1309,7 +1357,7 @@ def checkout():
             delivery_quote=None,
             delivery_error=(
                 "Delivery distance could not be calculated. "
-                "Please check the address and try again. "
+                "Please check Delhivery API access and both PIN codes. "
                 "Your order has not been submitted."
             ),
             form_address=form_address
@@ -1354,7 +1402,7 @@ def checkout():
             city,
             pin_code,
             delivery_quote["estimated_weight"],
-            settings["rate"]
+            0
         ))
 
         order_id = cursor.lastrowid
