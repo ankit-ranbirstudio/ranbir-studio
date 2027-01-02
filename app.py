@@ -30,11 +30,11 @@ from reportlab.platypus import (
 
 
 app = Flask(__name__)
-app.secret_key = "ranbir_studio_change_this_secret_key"
+app.secret_key = os.environ.get("SECRET_KEY") or os.urandom(32)
 app.permanent_session_lifetime = timedelta(days=30)
 
-ADMIN_USERNAME = "admin"
-ADMIN_PASSWORD = "ChangeThis_Admin@2026"
+ADMIN_USERNAME = os.environ.get("ADMIN_USERNAME", "").strip()
+ADMIN_PASSWORD = os.environ.get("ADMIN_PASSWORD", "")
 
 GOOGLE_MAPS_API_KEY = os.environ.get("GOOGLE_MAPS_API_KEY", "")
 STUDIO_ORIGIN = "Bahadurganj, Bihar, India"
@@ -536,19 +536,22 @@ def create_table():
         VALUES (1, 0.3333, 1.2)
     """)
 
-    admin = conn.execute(
-        "SELECT id FROM admins WHERE username=?",
-        (ADMIN_USERNAME,)
-    ).fetchone()
+    # Only create an admin account when explicit preview credentials are configured.
+    # Never expose the repository's former hard-coded default admin login.
+    if ADMIN_USERNAME and ADMIN_PASSWORD:
+        admin = conn.execute(
+            "SELECT id FROM admins WHERE username=?",
+            (ADMIN_USERNAME,)
+        ).fetchone()
 
-    if admin is None:
-        conn.execute("""
-            INSERT INTO admins (username, password)
-            VALUES (?, ?)
-        """, (
-            ADMIN_USERNAME,
-            generate_password_hash(ADMIN_PASSWORD)
-        ))
+        if admin is None:
+            conn.execute("""
+                INSERT INTO admins (username, password)
+                VALUES (?, ?)
+            """, (
+                ADMIN_USERNAME,
+                generate_password_hash(ADMIN_PASSWORD)
+            ))
 
     conn.commit()
     conn.close()
@@ -2034,6 +2037,8 @@ def logout():
 # START APPLICATION
 # ==========================================
 
+# Initialize the SQLite schema for both local runs and Gunicorn/Render imports.
+create_table()
+
 if __name__ == "__main__":
-    create_table()
     app.run(debug=True)
