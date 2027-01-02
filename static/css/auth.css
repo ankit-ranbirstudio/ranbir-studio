@@ -6,7 +6,7 @@
 .auth-header{padding:21px 6vw;background:rgba(255,253,248,.92);border-bottom:1px solid var(--auth-line);text-align:left;display:flex;align-items:baseline;gap:15px}
 .auth-brand{font-size:20px;letter-spacing:4px;font-weight:700;color:var(--auth-ink)}
 .auth-tagline{font-size:10px;letter-spacing:2.7px;color:var(--auth-muted)}
-.auth-main{width:min(1080px,92%);margin:42px auto;display:grid;grid-template-columns:minmax(0,1fr) minmax(340px,.9fr);background:var(--auth-white);border:1px solid #e7ddcd;border-radius:20px;overflow:hidden;box-shadow:0 24px 65px rgba(63,48,27,.10);position:relative}
+.auth-main{width:min(1080px,92%);margin:42px auto;display:grid;grid-template-columns:minmax(0,.82fr) minmax(0,.82fr) minmax(340px,1fr);background:var(--auth-white);border:1px solid #e7ddcd;border-radius:20px;overflow:hidden;box-shadow:0 24px 65px rgba(63,48,27,.10);position:relative}
 .auth-copy{padding:55px 46px;display:flex;flex-direction:column;justify-content:center;background:linear-gradient(145deg,#fffdf8,#f5eee2)}
 .auth-eyebrow{font-size:10px;letter-spacing:2.2px;text-transform:uppercase;color:var(--auth-gold);font-weight:700}
 .auth-copy h1{font-family:Georgia,serif;font-size:clamp(30px,3.2vw,40px);line-height:1.17;font-weight:500;margin:15px 0;color:#342d24}
