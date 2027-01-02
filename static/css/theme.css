@@ -44,3 +44,21 @@ hr{border-color:var(--rs-line)!important}footer{background:#eee4d4!important;col
 .checkout-btn{background:linear-gradient(110deg,#a77b42,#8d6737)!important;color:#fffdf8!important}
 .cart-remove-btn,.cart-clear-btn{background:#8b4d42!important;color:#fff!important}
 .flash,.cart-message{color:#76572f!important}
+
+
+/* Decorative brand stickers across customer-facing pages only */
+body::before,body::after{
+  position:fixed;z-index:3;pointer-events:none;display:flex;align-items:center;
+  justify-content:center;text-align:center;font-weight:800;letter-spacing:1px;
+  color:#78582e;background:#fff8e9;border:2px dashed #b58a50;
+  box-shadow:0 5px 16px rgba(74,56,30,.12);opacity:.94;
+}
+body::before{
+  content:"✦ MADE WITH CARE ✦";left:12px;top:42%;width:42px;height:150px;
+  padding:8px;border-radius:12px;writing-mode:vertical-rl;transform:rotate(4deg);
+}
+body::after{
+  content:"♥ FRAME YOUR MEMORIES ♥";right:12px;top:48%;width:42px;height:174px;
+  padding:8px;border-radius:12px;writing-mode:vertical-rl;transform:rotate(-4deg);
+}
+@media(max-width:900px){body::before,body::after{display:none}}
