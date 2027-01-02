@@ -1,16 +1,16 @@
 
 :root {
-    --color-bg: var(--color-bg);
-    --color-surface: var(--color-surface);
-    --color-surface-raised: var(--color-surface-raised);
-    --color-header: var(--color-header);
-    --color-text: var(--color-text);
+    --color-bg: #101010;
+    --color-surface: #1b1b1b;
+    --color-surface-raised: #252525;
+    --color-header: #080808;
+    --color-text: #ffffff;
     --color-muted: #dddddd;
-    --color-accent: var(--color-accent);
-    --color-accent-border: var(--color-accent-border);
-    --color-accent-deep: var(--color-accent-deep);
-    --color-danger: var(--color-danger);
-    --color-border: var(--color-border)333;
+    --color-accent: #d6b45c;
+    --color-accent-border: #c9a34a;
+    --color-accent-deep: #b18a35;
+    --color-danger: #b52b2b;
+    --color-border: #333333;
 }
 
 * {
