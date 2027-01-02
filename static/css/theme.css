@@ -61,4 +61,4 @@ body::after{
   content:"♥ FRAME YOUR MEMORIES ♥";right:12px;top:48%;width:42px;height:174px;
   padding:8px;border-radius:12px;writing-mode:vertical-rl;transform:rotate(-4deg);
 }
-@media(max-width:900px){body::before,body::after{display:none}}
+@media(max-width:600px){body::before,body::after{display:none}}
