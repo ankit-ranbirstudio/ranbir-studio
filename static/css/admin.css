@@ -25,3 +25,10 @@ td,.items td{background:#191919!important;color:#fff!important;border:1px solid 
 .frame-card img{background:#101010!important;border:1px solid #4e4025}
 hr,.form-divider{border-color:#5b4827!important}
 @media(max-width:650px){.container{padding:0 10px!important;margin:14px auto!important}header{padding:16px!important;gap:12px}.section,.order-card,.panel{padding:15px!important}.items{display:block;overflow-x:auto;white-space:nowrap}.status-form select,.status-form button{width:100%}}
+
+
+.admin-brand{display:flex;flex-direction:column;gap:5px}
+.admin-brand h1{margin:0!important;color:#f4e7c6!important;font-family:Georgia,'Times New Roman',serif!important;font-size:clamp(25px,3vw,34px)!important;font-weight:600!important;letter-spacing:2.5px!important;line-height:1.1!important;text-transform:uppercase;text-shadow:0 2px 14px rgba(214,180,92,.12)}
+.admin-brand h1 span{color:#d6b45c!important}
+.admin-brand p{margin:0!important;color:#c7a75d!important;font-size:10px!important;font-weight:700!important;letter-spacing:4px!important}
+@media(max-width:600px){.admin-brand h1{font-size:24px!important;letter-spacing:1.5px!important}.admin-brand p{letter-spacing:3px!important}}
