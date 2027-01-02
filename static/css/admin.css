@@ -32,3 +32,19 @@ hr,.form-divider{border-color:#5b4827!important}
 .admin-brand h1 span{color:#d6b45c!important}
 .admin-brand p{margin:0!important;color:#c7a75d!important;font-size:10px!important;font-weight:700!important;letter-spacing:4px!important}
 @media(max-width:600px){.admin-brand h1{font-size:24px!important;letter-spacing:1.5px!important}.admin-brand p{letter-spacing:3px!important}}
+
+
+/* High-contrast heading overrides: admin pages use dark surfaces */
+body h1,body h2,body h3,body h4,
+body .container h1,body .container h2,body .container h3,
+body .section h2,body .order-card h2,body .panel h2,
+body .frame-card h3,body .stat-card h3{
+ color:#e3c16f!important;
+ opacity:1!important;
+ text-shadow:0 1px 8px rgba(214,180,92,.12);
+}
+body .admin-brand h1{color:#f4e7c6!important}
+body .admin-brand h1 span{color:#e3c16f!important}
+body .stat-card p,body .welcome,body .details,body .section p,
+body .frame-card p,body label,body .info{color:#f2f2f2!important;opacity:1!important}
+body .stat-card h3{color:#e3c16f!important}
