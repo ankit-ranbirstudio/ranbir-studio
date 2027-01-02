@@ -47,3 +47,18 @@ hr{border-color:var(--rs-line)!important}footer{background:#eee4d4!important;col
 
 
 
+
+
+/* Small matching icons for the customer navigation menu */
+nav a{display:inline-flex!important;flex-direction:column;align-items:center;justify-content:center;gap:4px;padding:8px 12px!important;line-height:1.15;text-decoration:none}
+nav a::before{display:block;font-family:Arial,sans-serif;font-size:18px;line-height:1;color:#a77b42;font-weight:700}
+nav a[href="/"]::before{content:"⌂"}
+nav a[href="#frames"]::before{content:"▧"}
+nav a[href="#about"]::before{content:"✦"}
+nav a[href="#contact"]::before{content:"☎"}
+nav a[href="/cart"]::before{content:"🛒";font-size:17px}
+nav a[href="/dashboard"]::before{content:"▦"}
+nav a[href="/logout"]::before{content:"↪"}
+nav a[href="/login"]::before{content:"♙"}
+nav a[href="/register"]::before{content:"♧"}
+@media(max-width:700px){nav a{padding:6px 8px!important}nav a::before{font-size:16px}}
