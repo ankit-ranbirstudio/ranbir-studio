@@ -30,11 +30,22 @@ from reportlab.platypus import (
 
 
 app = Flask(__name__)
-app.secret_key = "ranbir_studio_change_this_secret_key"
+# Set SECRET_KEY in the hosting environment. The random fallback is suitable
+# only for local development because sessions will reset when the process restarts.
+app.secret_key = os.environ.get("SECRET_KEY") or os.urandom(32)
+app.config.update(
+    SESSION_COOKIE_HTTPONLY=True,
+    SESSION_COOKIE_SAMESITE="Lax",
+    SESSION_COOKIE_SECURE=os.environ.get(
+        "COOKIE_SECURE", "true" if os.environ.get("PORT") else "false"
+    ).lower() == "true",
+    MAX_CONTENT_LENGTH=5 * 1024 * 1024,
+)
 app.permanent_session_lifetime = timedelta(days=30)
 
-ADMIN_USERNAME = "admin"
-ADMIN_PASSWORD = "ChangeThis_Admin@2026"
+# Admin bootstrap is opt-in. Never ship a public, predictable admin password.
+ADMIN_USERNAME = os.environ.get("ADMIN_USERNAME", "").strip()
+ADMIN_PASSWORD = os.environ.get("ADMIN_PASSWORD", "")
 
 GOOGLE_MAPS_API_KEY = os.environ.get("GOOGLE_MAPS_API_KEY", "")
 STUDIO_ORIGIN = "Bahadurganj, Bihar, India"
@@ -54,9 +65,11 @@ os.makedirs(UPLOAD_FOLDER, exist_ok=True)
 # ==========================================
 
 def get_db():
-    conn = sqlite3.connect(
-        os.path.join(app.root_path, "ranbir_studio.db")
+    database_path = os.environ.get(
+        "DATABASE_PATH", os.path.join(app.root_path, "ranbir_studio.db")
     )
+    os.makedirs(os.path.dirname(os.path.abspath(database_path)), exist_ok=True)
+    conn = sqlite3.connect(database_path, timeout=30)
     conn.row_factory = sqlite3.Row
     conn.execute("PRAGMA foreign_keys = ON")
     return conn
@@ -536,22 +549,37 @@ def create_table():
         VALUES (1, 0.3333, 1.2)
     """)
 
-    admin = conn.execute(
-        "SELECT id FROM admins WHERE username=?",
-        (ADMIN_USERNAME,)
+    # Remove the known insecure starter account if an older deployment
+    # created it. Existing custom admin accounts are left untouched.
+    legacy_admin = conn.execute(
+        "SELECT id, password FROM admins WHERE username='admin'"
     ).fetchone()
+    if legacy_admin and check_password_hash(
+        legacy_admin["password"], "ChangeThis_Admin@2026"
+    ):
+        conn.execute("DELETE FROM admins WHERE id=?", (legacy_admin["id"],))
 
-    if admin is None:
-        conn.execute("""
-            INSERT INTO admins (username, password)
-            VALUES (?, ?)
-        """, (
-            ADMIN_USERNAME,
-            generate_password_hash(ADMIN_PASSWORD)
-        ))
+    # Create the first admin only when both secrets are explicitly configured.
+    if ADMIN_USERNAME and ADMIN_PASSWORD:
+        admin = conn.execute(
+            "SELECT id FROM admins WHERE username=?",
+            (ADMIN_USERNAME,)
+        ).fetchone()
+        if admin is None:
+            conn.execute("""
+                INSERT INTO admins (username, password)
+                VALUES (?, ?)
+            """, (
+                ADMIN_USERNAME,
+                generate_password_hash(ADMIN_PASSWORD)
+            ))
 
     conn.commit()
     conn.close()
+
+
+# Initialize the schema for both direct Python and WSGI/Gunicorn startup.
+create_table()
 
 
 # ==========================================
@@ -2036,4 +2064,8 @@ def logout():
 
 if __name__ == "__main__":
     create_table()
-    app.run(debug=True)
+    app.run(
+        host="0.0.0.0",
+        port=int(os.environ.get("PORT", "5000")),
+        debug=os.environ.get("FLASK_DEBUG", "false").lower() == "true"
+    )
