@@ -813,7 +813,7 @@ def login():
             session.permanent = True
             session["customer_id"] = customer["id"]
             session["customer_name"] = customer["full_name"]
-            return redirect("/dashboard")
+            return redirect("/")
 
         flash("Invalid mobile number or password.")
         return redirect("/login")
