@@ -5,7 +5,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Ranbir Studio Bahadurganj</title>
-    <link rel="stylesheet" href="/static/css/style.css">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css', v='20270102-listing-fix-2') }}">
 </head>
 <body>
 
@@ -61,6 +61,7 @@
                         </div>
                     {% endif %}
 
+                    <div class="frame-details">
                     <h3>{{ frame['frame_name'] }}</h3>
 
                     <p>₹{{ "%.2f"|format(frame['price']) }} / Piece</p>
@@ -121,6 +122,7 @@
                         </h3>
 
                     {% endif %}
+                    </div>
 
                 </div>
 
